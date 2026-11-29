@@ -47,9 +47,10 @@ In a way, `chimerautils` is also an alternative to projects like Busybox.
 
 ## bsdutils
 
-This project is a fork of [bsdutils](https://github.com/dcantrell/bsdutils)
-by David Cantrell. Chimerautils were created in order to provide a more
-complete package that prioritizes Chimera's needs and development pace.
+This project started as a fork of the now inactive `bsdutils` project by
+Davic Cantrell. As Chimera grew it became necessary to be more in control
+of its toolset (and Chimera was already the primary contributor at that
+time, so it made the most sense).
 
 ## Building
 
