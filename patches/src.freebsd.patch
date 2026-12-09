@@ -1464,6 +1464,32 @@
  		goto err;
  	}
  	ofp = NULL;
+@@ -238,14 +241,14 @@
+ 		(void)fprintf(stderr, "%s: file would grow; left unmodified\n",
+ 		    in);
+ 			eval = 2;
+-			if (unlink(out))
++			if (strcmp(out, "/dev/stdout") && unlink(out))
+ 				cwarn("%s", out);
+ 			goto err;
+ 		}
+ 
+ 		setfile(out, &isb);
+ 
+-		if (unlink(in))
++		if (strcmp(in, "/dev/stdin") && unlink(in))
+ 			cwarn("%s", in);
+ 
+ 		if (verbose) {
+@@ -261,7 +264,7 @@
+ 	return;
+ 
+ err:	if (ofp) {
+-		if (oreg)
++		if (oreg && strcmp(out, "/dev/stdout"))
+ 			(void)unlink(out);
+ 		(void)fclose(ofp);
+ 	}
 @@ -326,6 +329,7 @@
  	ifp = NULL;
  
@@ -1471,6 +1497,22 @@
 +		ofp = NULL;
  		cwarn("%s", out);
  		goto err;
+ 	}
+@@ -333,13 +337,13 @@
+ 	if (isreg) {
+ 		setfile(out, &sb);
+ 
+-		if (unlink(in))
++		if (strcmp(in, "/dev/stdin") && unlink(in))
+ 			cwarn("%s", in);
+ 	}
+ 	return;
+ 
+ err:	if (ofp) {
+-		if (oreg)
++		if (oreg && strcmp(out, "/dev/stdout"))
+ 			(void)unlink(out);
+ 		(void)fclose(ofp);
  	}
 @@ -372,9 +376,6 @@
  	}

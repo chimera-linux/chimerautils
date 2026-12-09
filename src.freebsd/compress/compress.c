@@ -241,14 +241,14 @@ compress(const char *in, const char *out, int bits)
 		(void)fprintf(stderr, "%s: file would grow; left unmodified\n",
 		    in);
 			eval = 2;
-			if (unlink(out))
+			if (strcmp(out, "/dev/stdout") && unlink(out))
 				cwarn("%s", out);
 			goto err;
 		}
 
 		setfile(out, &isb);
 
-		if (unlink(in))
+		if (strcmp(in, "/dev/stdin") && unlink(in))
 			cwarn("%s", in);
 
 		if (verbose) {
@@ -264,7 +264,7 @@ compress(const char *in, const char *out, int bits)
 	return;
 
 err:	if (ofp) {
-		if (oreg)
+		if (oreg && strcmp(out, "/dev/stdout"))
 			(void)unlink(out);
 		(void)fclose(ofp);
 	}
@@ -337,13 +337,13 @@ decompress(const char *in, const char *out, int bits)
 	if (isreg) {
 		setfile(out, &sb);
 
-		if (unlink(in))
+		if (strcmp(in, "/dev/stdin") && unlink(in))
 			cwarn("%s", in);
 	}
 	return;
 
 err:	if (ofp) {
-		if (oreg)
+		if (oreg && strcmp(out, "/dev/stdout"))
 			(void)unlink(out);
 		(void)fclose(ofp);
 	}
