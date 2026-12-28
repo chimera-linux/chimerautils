@@ -138,6 +138,9 @@ main(int argc, char *argv[])
 	memset(&maxwidths, 0, sizeof(maxwidths));
 	memset(&totalbuf, 0, sizeof(totalbuf));
 	totalbuf.f_bsize = DEV_BSIZE;
+	/* never freed */
+	totalbuf.f_fstypename = (char *)"";
+	totalbuf.f_mntfromname = (char *)"total";
 
 	argc = xo_parse_args(argc, argv);
 	if (argc < 0)
