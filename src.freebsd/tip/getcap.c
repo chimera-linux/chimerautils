@@ -57,7 +57,6 @@
 
 static size_t	 topreclen;	/* toprec length */
 static char	*toprec;	/* Additional record specified by cgetset() */
-static int	 gottoprec;	/* Flag indicating retrieval of toprecord */
 
 static int 	getent(char **, u_int *, char **, int, const char *, int, char *);
 static int	nfcmp(char *, char *);
@@ -82,7 +81,6 @@ cgetset(const char *ent)
 		errno = ENOMEM;
                 return (-1);
 	}
-	gottoprec = 0;
         (void)strcpy(toprec, ent);
         return (0);
 }
@@ -629,7 +627,6 @@ cgetclose(void)
 		pfp = NULL;
 	}
 	dbp = NULL;
-	gottoprec = 0;
 	slash = 0;
 	return(0);
 }

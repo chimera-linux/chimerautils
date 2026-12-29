@@ -154,7 +154,6 @@ static int f_stream;		/* stream the output, separate with commas */
        char *f_timeformat;	/* user-specified time format */
 static int f_timesort;		/* sort by time vice name */
        int f_type;		/* add type character for non-regular files */
-static int f_whiteout;		/* show whiteout entries */
 #ifdef COLORLS
        int colorflag = COLORFLAG_NEVER;		/* passed in colorflag */
        int f_color;		/* add type in color for non-regular files */
@@ -398,7 +397,6 @@ main(int argc, char *argv[])
 			f_sectime = 1;
 			break;
 		case 'W':
-			f_whiteout = 1;
 			break;
 		case 'Z':
 			f_label = 1;

@@ -72,7 +72,6 @@ static char dumbuf[DUMBUFLEN];
 #define IDLE		2
 #define CONNECTED	3
 #define	FAILED		4
-static	int state = IDLE;
 
 static void	sigALRM(int);
 static char	gobble(char *);
@@ -107,7 +106,6 @@ hay_dialer(char *num, char *acu)
 		if (*cp == '=')
 			*cp = ',';
 	write(FD, num, strlen(num));
-	state = DIALING;
 	write(FD, "\r", 1);
 	connected = 0;
 	if (gobble("\r")) {
@@ -116,10 +114,7 @@ hay_dialer(char *num, char *acu)
 		else
 			connected = 1;
 	}
-	if (connected)
-		state = CONNECTED;
-	else {
-		state = FAILED;
+	if (!connected) {
 		return (connected);	/* lets get out of here.. */
 	}
 	tcflush(FD, TCIOFLUSH);

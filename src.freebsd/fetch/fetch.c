@@ -62,7 +62,6 @@
 static int	 A_flag;	/*    -A: do not follow 302 redirects */
 static int	 a_flag;	/*    -a: auto retry */
 static off_t	 B_size;	/*    -B: buffer size */
-static int	 b_flag;	/*!   -b: workaround TCP bug */
 static char    *c_dirname;	/*    -c: remote directory */
 static int	 d_flag;	/*    -d: direct connection */
 static int	 F_flag;	/*    -F: restart without checking mtime  */
@@ -85,7 +84,6 @@ static int	 r_flag;	/*    -r: restart previous transfer */
 static off_t	 S_size;        /*    -S: require size to match */
 static int	 s_flag;        /*    -s: show size, don't fetch */
 static long	 T_secs;	/*    -T: transfer timeout in seconds */
-static int	 t_flag;	/*!   -t: workaround TCP bug */
 static int	 U_flag;	/*    -U: do not use high ports */
 static int	 v_level = 1;	/*    -v: verbosity level */
 static int	 v_tty;		/*        stdout is a tty */
@@ -949,7 +947,6 @@ main(int argc, char *argv[])
 			break;
 		case 'b':
 			warnx("warning: the -b option is deprecated");
-			b_flag = 1;
 			break;
 		case 'c':
 			c_dirname = optarg;
@@ -1024,7 +1021,6 @@ main(int argc, char *argv[])
 				errx(1, "invalid timeout (%s)", optarg);
 			break;
 		case 't':
-			t_flag = 1;
 			warnx("warning: the -t option is deprecated");
 			break;
 		case 'U':
