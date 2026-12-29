@@ -65,6 +65,9 @@
 #include <sys/socket.h>
 #include <sys/time.h>
 
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+
 #include <ctype.h>
 #include <err.h>
 #include <errno.h>
@@ -78,17 +81,10 @@
 #include <time.h>
 #include <unistd.h>
 
-#ifdef WITH_SSL
 #include <openssl/md5.h>
 #define MD5Init(c) MD5_Init(c)
 #define MD5Update(c, data, len) MD5_Update(c, data, len)
 #define MD5Final(md, c) MD5_Final((unsigned char *)md, c)
-#else
-#include <md5.h>
-#endif
-
-#include <netinet/in.h>
-#include <netinet/tcp.h>
 
 #include "fetch.h"
 #include "common.h"
@@ -1161,7 +1157,7 @@ DigestCalcHA1(
 	MD5Update(&Md5Ctx, pszRealm, strlen(pszRealm));
 	MD5Update(&Md5Ctx, ":", 1);
 	MD5Update(&Md5Ctx, pszPassword, strlen(pszPassword));
-	MD5Final(HA1, &Md5Ctx);
+	MD5Final((unsigned char *)HA1, &Md5Ctx);
 	if (strcasecmp(pszAlg, "md5-sess") == 0) {
 
 		MD5Init(&Md5Ctx);
@@ -1170,7 +1166,7 @@ DigestCalcHA1(
 		MD5Update(&Md5Ctx, pszNonce, strlen(pszNonce));
 		MD5Update(&Md5Ctx, ":", 1);
 		MD5Update(&Md5Ctx, pszCNonce, strlen(pszCNonce));
-		MD5Final(HA1, &Md5Ctx);
+		MD5Final((unsigned char *)HA1, &Md5Ctx);
 	}
 	CvtHex(HA1, SessionKey);
 }
@@ -1207,7 +1203,7 @@ DigestCalcResponse(
 		MD5Update(&Md5Ctx, ":", 1);
 		MD5Update(&Md5Ctx, HEntity, HASHHEXLEN);
 	}
-	MD5Final(HA2, &Md5Ctx);
+	MD5Final((unsigned char *)HA2, &Md5Ctx);
 	CvtHex(HA2, HA2Hex);
 
 	// calculate response
@@ -1225,7 +1221,7 @@ DigestCalcResponse(
 		MD5Update(&Md5Ctx, ":", 1);
 	}
 	MD5Update(&Md5Ctx, HA2Hex, HASHHEXLEN);
-	MD5Final(RespHash, &Md5Ctx);
+	MD5Final((unsigned char *)RespHash, &Md5Ctx);
 	CvtHex(RespHash, Response);
 }
 

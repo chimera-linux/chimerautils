@@ -13127,7 +13127,19 @@
  /*
   * Convert characters A-Z to lowercase (intentionally avoid any locale
   * specific conversions).
-@@ -1037,6 +1039,7 @@
+@@ -957,7 +959,11 @@
+ 	for (i = 0; i < sk_GENERAL_NAME_num(altnames); ++i) {
+ 		name = sk_GENERAL_NAME_value(altnames, i);
+ 		ns = (const char *)ASN1_STRING_get0_data(name->d.ia5);
++#if OPENSSL_VERSION_NUMBER >= 0x40100000L
++		nslen = ASN1_STRING_get_length(name->d.ia5);
++#else
+ 		nslen = (size_t)ASN1_STRING_length(name->d.ia5);
++#endif
+ 
+ 		if (name->type == GEN_DNS && ip == NULL &&
+ 		    fetch_ssl_hname_match(host, strlen(host), ns, nslen))
+@@ -1037,6 +1043,7 @@
  		GENERAL_NAMES_free(altnames);
  	return (ret);
  }
@@ -13135,7 +13147,25 @@
  
  /*
   * Configure transport security layer based on environment.
-@@ -1223,7 +1226,9 @@
+@@ -1150,7 +1157,7 @@
+ fetch_ssl_cb_verify_crt(int verified, X509_STORE_CTX *ctx)
+ {
+ 	X509 *crt;
+-	X509_NAME *name;
++	const X509_NAME *name;
+ 	char *str;
+ 
+ 	str = NULL;
+@@ -1175,7 +1182,7 @@
+ {
+ #ifdef WITH_SSL
+ 	int ret, ssl_err;
+-	X509_NAME *name;
++	const X509_NAME *name;
+ 	char *str;
+ 
+ 	if ((conn->ssl_ctx = SSL_CTX_new(TLS_client_method())) == NULL) {
+@@ -1223,7 +1230,9 @@
  
  	if (getenv("SSL_NO_VERIFY_HOSTNAME") == NULL) {
  		fetch_verbose("Verify hostname");
@@ -13146,7 +13176,7 @@
  			fetch_info("SSL certificate subject does not match host %s",
  			    URL->host);
  			return (-1);
-@@ -1311,7 +1316,7 @@
+@@ -1311,7 +1320,7 @@
  		timeout.tv_sec += fetchTimeout;
  	}
  
@@ -13155,7 +13185,7 @@
  	memset(&pfd, 0, sizeof pfd);
  	pfd.fd = conn->sd;
  	pfd.events = POLLIN | POLLERR;
-@@ -1428,20 +1433,6 @@
+@@ -1428,20 +1437,6 @@
  ssize_t
  fetch_write(conn_t *conn, const char *buf, size_t len)
  {
@@ -13176,7 +13206,7 @@
  	struct timeval now, timeout, delta;
  	struct pollfd pfd;
  	ssize_t wlen, total;
-@@ -1456,7 +1447,7 @@
+@@ -1456,7 +1451,7 @@
  	}
  
  	total = 0;
@@ -13185,7 +13215,7 @@
  		while (fetchTimeout && pfd.revents == 0) {
  			gettimeofday(&now, NULL);
  			if (!timercmp(&timeout, &now, >)) {
-@@ -1481,11 +1472,10 @@
+@@ -1481,11 +1476,10 @@
  		errno = 0;
  #ifdef WITH_SSL
  		if (conn->ssl != NULL)
@@ -13199,7 +13229,7 @@
  		if (wlen == 0) {
  			/* we consider a short write a failure */
  			/* XXX perhaps we shouldn't in the SSL case */
-@@ -1499,20 +1489,13 @@
+@@ -1499,20 +1493,13 @@
  			return (-1);
  		}
  		total += wlen;
@@ -13223,7 +13253,7 @@
  /*
   * Write a line of text to a connection w/ timeout
   */
-@@ -1535,6 +1518,7 @@
+@@ -1535,6 +1522,7 @@
  		return (-1);
  	return (0);
  }
@@ -13493,16 +13523,37 @@
 +echo "};"
 --- src.orig/libfetch/http.c
 +++ src.freebsd/libfetch/http.c
-@@ -82,7 +82,7 @@
+@@ -65,6 +65,9 @@
+ #include <sys/socket.h>
+ #include <sys/time.h>
+ 
++#include <netinet/in.h>
++#include <netinet/tcp.h>
++
+ #include <ctype.h>
+ #include <err.h>
+ #include <errno.h>
+@@ -78,18 +81,11 @@
+ #include <time.h>
+ #include <unistd.h>
+ 
+-#ifdef WITH_SSL
  #include <openssl/md5.h>
  #define MD5Init(c) MD5_Init(c)
  #define MD5Update(c, data, len) MD5_Update(c, data, len)
 -#define MD5Final(md, c) MD5_Final(md, c)
+-#else
+-#include <md5.h>
+-#endif
 +#define MD5Final(md, c) MD5_Final((unsigned char *)md, c)
- #else
- #include <md5.h>
- #endif
-@@ -267,8 +267,8 @@
+ 
+-#include <netinet/in.h>
+-#include <netinet/tcp.h>
+-
+ #include "fetch.h"
+ #include "common.h"
+ #include "httperr.h"
+@@ -267,8 +263,8 @@
  /*
   * Read function
   */
@@ -13513,7 +13564,7 @@
  {
  	struct httpio *io = (struct httpio *)v;
  	int rlen;
-@@ -290,7 +290,7 @@
+@@ -290,7 +286,7 @@
  	}
  
  	rlen = io->buflen - io->bufpos;
@@ -13522,7 +13573,7 @@
  		rlen = len;
  	memcpy(buf, io->buf + io->bufpos, rlen);
  	io->bufpos += rlen;
-@@ -300,8 +300,8 @@
+@@ -300,8 +296,8 @@
  /*
   * Write function
   */
@@ -13533,7 +13584,7 @@
  {
  	struct httpio *io = (struct httpio *)v;
  
-@@ -332,6 +332,7 @@
+@@ -332,6 +328,7 @@
  {
  	struct httpio *io;
  	FILE *f;
@@ -13541,7 +13592,7 @@
  
  	if ((io = calloc(1, sizeof(*io))) == NULL) {
  		fetch_syserr();
-@@ -339,7 +340,11 @@
+@@ -339,7 +336,11 @@
  	}
  	io->conn = conn;
  	io->chunked = chunked;
@@ -13554,7 +13605,7 @@
  	if (f == NULL) {
  		fetch_syserr();
  		free(io);
-@@ -387,7 +392,7 @@
+@@ -387,7 +388,7 @@
   * Send a formatted line; optionally echo to terminal
   */
  static int
@@ -13563,7 +13614,7 @@
  {
  	va_list ap;
  	size_t len;
-@@ -404,7 +409,7 @@
+@@ -404,7 +405,7 @@
  		return (-1);
  	}
  
@@ -13572,7 +13623,7 @@
  	free(msg);
  
  	if (r == -1) {
-@@ -415,6 +420,8 @@
+@@ -415,6 +416,8 @@
  	return (0);
  }
  
@@ -13581,7 +13632,43 @@
  /*
   * Get and parse status line
   */
-@@ -1478,13 +1485,17 @@
+@@ -1154,7 +1157,7 @@
+ 	MD5Update(&Md5Ctx, pszRealm, strlen(pszRealm));
+ 	MD5Update(&Md5Ctx, ":", 1);
+ 	MD5Update(&Md5Ctx, pszPassword, strlen(pszPassword));
+-	MD5Final(HA1, &Md5Ctx);
++	MD5Final((unsigned char *)HA1, &Md5Ctx);
+ 	if (strcasecmp(pszAlg, "md5-sess") == 0) {
+ 
+ 		MD5Init(&Md5Ctx);
+@@ -1163,7 +1166,7 @@
+ 		MD5Update(&Md5Ctx, pszNonce, strlen(pszNonce));
+ 		MD5Update(&Md5Ctx, ":", 1);
+ 		MD5Update(&Md5Ctx, pszCNonce, strlen(pszCNonce));
+-		MD5Final(HA1, &Md5Ctx);
++		MD5Final((unsigned char *)HA1, &Md5Ctx);
+ 	}
+ 	CvtHex(HA1, SessionKey);
+ }
+@@ -1200,7 +1203,7 @@
+ 		MD5Update(&Md5Ctx, ":", 1);
+ 		MD5Update(&Md5Ctx, HEntity, HASHHEXLEN);
+ 	}
+-	MD5Final(HA2, &Md5Ctx);
++	MD5Final((unsigned char *)HA2, &Md5Ctx);
+ 	CvtHex(HA2, HA2Hex);
+ 
+ 	// calculate response
+@@ -1218,7 +1221,7 @@
+ 		MD5Update(&Md5Ctx, ":", 1);
+ 	}
+ 	MD5Update(&Md5Ctx, HA2Hex, HASHHEXLEN);
+-	MD5Final(RespHash, &Md5Ctx);
++	MD5Final((unsigned char *)RespHash, &Md5Ctx);
+ 	CvtHex(RespHash, Response);
+ }
+ 
+@@ -1478,13 +1481,17 @@
  	if (strcmp(URL->scheme, SCHEME_HTTPS) == 0 &&
  	    fetch_ssl(conn, URL, verbose) == -1) {
  		/* grrr */
@@ -13600,7 +13687,7 @@
  
  	clean_http_headerbuf(&headerbuf);
  	return (conn);
-@@ -1788,7 +1799,7 @@
+@@ -1788,7 +1795,7 @@
  		 * options to force the pending data to be written.
  		 */
  		val = 0;
