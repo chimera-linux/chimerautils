@@ -135,7 +135,6 @@ usr.bin/true
 usr.bin/truncate
 usr.bin/tsort
 usr.bin/tty
-usr.bin/uname
 usr.bin/unexpand
 usr.bin/uniq
 usr.bin/users

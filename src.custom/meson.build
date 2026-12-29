@@ -23,6 +23,7 @@ subdir('setarch')
 subdir('setsid')
 subdir('switch_root')
 subdir('taskset')
+subdir('uname')
 
 if libcrypto.found()
     subdir('mcookie')

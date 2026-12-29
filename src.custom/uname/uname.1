@@ -1,0 +1,57 @@
+.Dd Dec 29, 2026
+.Dt UNAME 1
+.Os
+.Sh NAME
+.Nm uname
+.Nd print the resolved path
+.Sh SYNOPSIS
+.Nm
+.Op Ar OPTION...
+.Sh DESCRIPTION
+The
+.Nm
+utility prints system information. With no OPTION, kernel name is printed.
+.Pp
+As a chimerautils extension, the printed values may be overridden by the
+environment using variables such as
+.Ar UNAME_m
+or
+.Ar UNAME_r .
+The part after the underscore corresponds to the short argument name, with
+each of
+.Ar snrvmpi
+being accepted.
+.Pp
+The options are as follows:
+.Bl -tag -width indent
+.It Fl a, -all
+Print all information except unknown fields, like
+.Ar -snrvm .
+.It Fl s, -kernel-name
+Print the operating system kernel name.
+.It Fl n, -nodename
+Print the network node hostname.
+.It Fl r, -kernel-release
+Print the kernel release.
+.It Fl v, -kernel-version
+Print the kernel version.
+.It Fl m, -machine
+Print the machine architecture name.
+.It Fl p, -processor
+Print the processor type (unknown on Linux).
+.It Fl i, -hardware-platform
+Print the hardware platform (unknown on Linux).
+.It Fl o, -operating-system
+Print the operating system. Equivalent to
+.Ar -s
+on Linux.
+.It Fl -help
+Display a help message and exit.
+.It Fl -version
+Display version information and exit.
+.Sh EXIT STATUS
+.Ex -std
+.Sh SEE ALSO
+.Xr uname 2
+.Sh HISTORY
+This implementation is a part of chimerautils and was written from scratch.
