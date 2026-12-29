@@ -4654,7 +4654,18 @@
  #endif
  		default:
  		case '?':
-@@ -761,12 +761,15 @@
+@@ -574,10 +574,6 @@
+ 	/*
+ 	 * If -W, show whiteout entries
+ 	 */
+-#ifdef FTS_WHITEOUT
+-	if (f_whiteout)
+-		fts_options |= FTS_WHITEOUT;
+-#endif
+ 
+ 	/* If -i, -l or -s, figure out block size. */
+ 	if (f_inode || f_longform || f_size) {
+@@ -761,12 +757,15 @@
  	size_t flen, ulen, glen;
  	char *initmax;
  	int entries, needstats;
@@ -4671,7 +4682,7 @@
  
  	needstats = f_inode || f_longform || f_size;
  	flen = 0;
-@@ -819,15 +822,21 @@
+@@ -819,15 +818,21 @@
  
  	d.s_size = 0;
  	sizelen = 0;
@@ -4697,7 +4708,7 @@
  		/*
  		 * P is NULL if list is the argv list, to which different rules
  		 * apply.
-@@ -866,7 +875,10 @@
+@@ -866,7 +871,10 @@
  
  			btotal += sp->st_blocks;
  			if (f_longform) {
@@ -4709,7 +4720,7 @@
  					(void)snprintf(nuser, sizeof(nuser),
  					    "%u", sp->st_uid);
  					(void)snprintf(ngroup, sizeof(ngroup),
-@@ -874,27 +886,33 @@
+@@ -874,27 +882,33 @@
  					user = nuser;
  					group = ngroup;
  				} else {
@@ -4756,7 +4767,7 @@
  				if (f_flags) {
  					flags = fflagstostr(sp->st_flags);
  					if (flags != NULL && *flags == '\0') {
-@@ -908,8 +926,13 @@
+@@ -908,8 +922,13 @@
  						maxflags = flen;
  				} else
  					flen = 0;
@@ -4771,7 +4782,7 @@
  					char name[PATH_MAX + 1];
  					mac_t label;
  					int error;
-@@ -955,6 +978,27 @@
+@@ -955,6 +974,27 @@
  					}
  					mac_free(label);
  label_out:
@@ -4799,7 +4810,7 @@
  					if (labelstr == NULL)
  						labelstr = strdup("-");
  					labelstrlen = strlen(labelstr);
-@@ -962,7 +1006,6 @@
+@@ -962,7 +1002,6 @@
  						maxlabelstr = labelstrlen;
  				} else
  					labelstrlen = 0;
@@ -4807,7 +4818,7 @@
  				if ((np = malloc(sizeof(NAMES) + labelstrlen +
  				    ulen + glen + flen + 4)) == NULL)
  					err(1, "malloc");
-@@ -972,6 +1015,11 @@
+@@ -972,6 +1011,11 @@
  				np->group = &np->data[ulen + 1];
  				(void)strcpy(np->group, group);
  
@@ -4819,7 +4830,7 @@
  				if (S_ISCHR(sp->st_mode) ||
  				    S_ISBLK(sp->st_mode)) {
  					sizelen = snprintf(NULL, 0,
-@@ -980,11 +1028,6 @@
+@@ -980,11 +1024,6 @@
  						d.s_size = sizelen;
  				}
  
@@ -4831,7 +4842,7 @@
  				if (f_label) {
  					np->label = &np->data[ulen + glen + 2
  					    + (f_flags ? flen + 1 : 0)];
-@@ -1041,7 +1084,7 @@
+@@ -1041,7 +1080,7 @@
   * All other levels use the sort function.  Error entries remain unsorted.
   */
  static int

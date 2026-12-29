@@ -574,10 +574,6 @@ main(int argc, char *argv[])
 	/*
 	 * If -W, show whiteout entries
 	 */
-#ifdef FTS_WHITEOUT
-	if (f_whiteout)
-		fts_options |= FTS_WHITEOUT;
-#endif
 
 	/* If -i, -l or -s, figure out block size. */
 	if (f_inode || f_longform || f_size) {
