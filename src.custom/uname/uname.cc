@@ -91,9 +91,9 @@ int main(int argc, char **argv) {
         {nullptr, 0, 0, 0},
     };
 
-    bool all = false, kernel_name = false, nodename = false,
-         kernel_release = false, kernel_version = false, machine = false,
-         processor = false, hardware_platform = false, operating_system = false;
+    bool kernel_name = false, nodename = false, kernel_release = false, \
+         kernel_version = false, machine = false, processor = false, \
+         hardware_platform = false, operating_system = false;
 
     for (;;) {
         int oind = 0;
@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
         }
         switch (c) {
             case 'a':
-                all = true;
+                kernel_name = nodename = kernel_release = kernel_version = machine = true;
                 break;
             case 's':
                 kernel_name = true;
@@ -152,11 +152,11 @@ int main(int argc, char **argv) {
     }
 
     bool space = false;
-    print_flag(u.sysname, 's', kernel_name || operating_system || all, space);
-    print_flag(u.nodename, 'n', nodename || all, space);
-    print_flag(u.release, 'r', kernel_release || all, space);
-    print_flag(u.version, 'v', kernel_version || all, space);
-    print_flag(u.machine, 'm', machine || all, space);
+    print_flag(u.sysname, 's', kernel_name || operating_system, space);
+    print_flag(u.nodename, 'n', nodename, space);
+    print_flag(u.release, 'r', kernel_release, space);
+    print_flag(u.version, 'v', kernel_version, space);
+    print_flag(u.machine, 'm', machine, space);
     print_flag("unknown", 'p', processor, space);
     print_flag("unknown", 'i', hardware_platform, space);
 
