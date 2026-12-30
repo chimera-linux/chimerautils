@@ -96,8 +96,7 @@ int main(int argc, char **argv) {
          hardware_platform = false, operating_system = false;
 
     for (;;) {
-        int oind = 0;
-        auto c = getopt_long(argc, argv, "asnrvmpio", lopts, &oind);
+        auto c = getopt_long(argc, argv, "asnrvmpio", lopts, nullptr);
         if (c < 0) {
             break;
         }
@@ -143,6 +142,11 @@ int main(int argc, char **argv) {
 
     if (argc <= 1) {
         kernel_name = true;
+    }
+
+    if (optind < argc) {
+        usage(false);
+        return 1;
     }
 
     struct utsname u;
