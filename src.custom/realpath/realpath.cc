@@ -168,8 +168,7 @@ static int readlink_main(int argc, char **argv) {
     quiet = true;
 
     for (;;) {
-        int oind = 0;
-        auto c = getopt_long(argc, argv, "femnqsvz", lopts, &oind);
+        auto c = getopt_long(argc, argv, "femnqsvz", lopts, nullptr);
         if (c < 0) {
             break;
         }
@@ -269,8 +268,7 @@ static int realpath_main(int argc, char **argv) {
     char const *relstr = nullptr;
 
     for (;;) {
-        int oind = 0;
-        auto c = getopt_long(argc, argv, "emqsz", lopts, &oind);
+        auto c = getopt_long(argc, argv, "emqsz", lopts, nullptr);
         if (c < 0) {
             break;
         }
